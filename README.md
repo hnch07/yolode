@@ -44,39 +44,31 @@ yolo/
 - Python 3.8+
 - 推荐使用虚拟环境
 
-### 1. 克隆项目
-```bash
-git clone <repository-url>
-cd yolo
-```
 
-### 2. 创建虚拟环境
+### 1. 创建虚拟环境
 ```bash
 conda conda create -n yolo_api python=3.10 -y
 
 conda activate yolo_api
 ```
 
-### 3. 安装依赖
+### 2. 安装依赖
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. 下载模型
+### 3. 下载模型
 ```bash
 python setup_model.py
 ```
 
-### 5. 启动服务
+### 4. 启动服务
 ```bash
 python main.py
 ```
 
-### 6. 访问服务
-- API 文档: http://localhost:8000/docs
-- ReDoc 文档: http://localhost:8000/redoc
+### 5. 访问服务
 - 健康检查: http://localhost:8000/health
-- 检测接口: http://localhost:8000/api/v1/detect
 
 
 ### 主要接口
