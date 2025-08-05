@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# 虚拟环境
+venv/
+env/
+.venv/
+.env/
+
+# 环境配置文件
+.env
+.env.local
+.env.production
+
+# IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# 系统文件
+.DS_Store
+Thumbs.db
+*.log
+
+# FastAPI 相关
+uploads/
+temp/
+tmp/
+
+# AI 模型文件 (如果不想提交大模型文件)
+# models/*.pt
+# models/*.pth
+
+# 测试和覆盖率
+.pytest_cache/
+.coverage
+htmlcov/
+*.cover
+
+# 分发和打包
+dist/
+build/
+*.egg-info/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# PyTorch/ML 相关
+runs/
+wandb/
+lightning_logs/
+
+# 临时文件
+*.tmp
+*.bak
+*.swp
+*~
+
+# 模型
+/models/
