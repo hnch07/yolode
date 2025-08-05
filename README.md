@@ -59,6 +59,7 @@ pip install -r requirements.txt
 
 ### 3. 下载模型
 ```bash
+在目录下创建models文件夹
 python setup_model.py
 ```
 
