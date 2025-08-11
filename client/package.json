@@ -1,0 +1,57 @@
+{
+  "name": "yolo-client",
+  "version": "1.0.0",
+  "description": "YOLO Detection Client - Electron Vue3 App",
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "build:electron": "node build.js",
+    "electron:dev": "concurrently \"npm run dev\" \"wait-on http://localhost:5173 && cross-env NODE_ENV=development electron ./electron/main.js\"",
+    "electron:build": "npm run build:electron && electron-builder",
+    "electron:pack": "npm run build:electron && electron-builder --dir"
+  },
+  "keywords": ["electron", "vue3", "vite", "typescript", "yolo"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "vue": "^3.4.21",
+    "vue-router": "^4.3.0",
+    "pinia": "^2.1.7",
+    "axios": "^1.6.8"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.30",
+    "@vitejs/plugin-vue": "^5.0.4",
+    "autoprefixer": "^10.4.19",
+    "concurrently": "^8.2.2",
+    "cross-env": "^7.0.3",
+    "electron": "^29.1.4",
+    "electron-builder": "^24.13.3",
+    "postcss": "^8.4.38",
+    "tailwindcss": "^3.4.1",
+    "typescript": "^5.4.3",
+    "vite": "^5.2.6",
+    "vue-tsc": "^2.0.7",
+    "wait-on": "^7.2.0"
+  },
+  "build": {
+    "appId": "com.yolo.client",
+    "productName": "YOLO Detection Client",
+    "directories": {
+      "output": "dist-app"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "public",
+        "to": "public",
+        "filter": ["**/*"]
+      }
+    ]
+  }
+}

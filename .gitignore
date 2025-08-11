@@ -32,8 +32,7 @@ temp/
 tmp/
 
 # AI 模型文件 (如果不想提交大模型文件)
-# models/*.pt
-# models/*.pth
+/models/
 
 # 测试和覆盖率
 .pytest_cache/
@@ -60,5 +59,6 @@ lightning_logs/
 *.swp
 *~
 
-# 模型
-/models/
+
+# client中的依赖
+/client/node_modules/
