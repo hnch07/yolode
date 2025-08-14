@@ -1,11 +1,11 @@
 <template>
-  <div class="min-h-screen p-4 bg-slate-100 text-slate-800 font-sans">
+  <div class="h-screen w-full flex flex-col items-center justify-center p-4  bg-slate-100 text-slate-800 font-sans">
     <!-- 标题栏 -->
     <Header />
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div class="flex flex-1 w-full  gap-8">
       <!-- 左侧：模式选择与控制面板 -->
-      <aside class="lg:col-span-1 flex flex-col gap-8">
+      <aside class="lg:col-span-1 w-96 flex flex-col gap-8">
 
         <!-- 模式选择 -->
         <TypeMode :typeModes="typeModes" :currentMode="currentMode" @setDetectionMode="setDetectionMode" />
@@ -38,44 +38,53 @@
         </div>
       </aside>
 
-      <!-- 右侧：图像/视频显示和结果 -->
-      <section class="lg:col-span-2 flex flex-col gap-8">
+      <!-- 中间/视频显示和结果 -->
+      <section class="lg:col-span-2 flex-1 flex flex-col gap-8">
         <!-- 显示区 -->
-        <div class="bg-white p-6 rounded-2xl shadow-lg ring-1 ring-slate-900/5 h-full">
+        <div class="bg-white p-6 rounded-2xl flex flex-col flex-1 shadow-lg ring-1 ring-slate-900/5 h-full">
           <h2 class="text-lg font-semibold mb-4 border-b border-slate-200 pb-3 text-slate-800">检测视窗</h2>
-          <div
-            class="relative w-full h-[500px] bg-slate-200 rounded-xl flex items-center justify-center overflow-hidden">
+          <div class="relative w-full flex-1 bg-slate-200 rounded-xl flex items-center justify-center overflow-hidden">
             <div
-              v-if="(currentMode === 'image' && !detectionStore.sourceImageUrl) || (currentMode === 'realtime' && !cameraStore.isCameraOn)"
+              v-if="(currentMode === 'image' && !detectionStore.sourceImageUrl) || (currentMode === 'realtime' && !cameraStore.isCameraOn) || (currentMode === 'wsStream' && wsCameraStore.status==='disconnected' && !wsDetectionStore.isConnected && !wsDetectionStore.annotatedImage)"
               class=" text-slate-500 flex flex-col items-center justify-center z-10">
-              <img :src="currentMode === 'realtime' ? videompty : imgempty" alt="">
+              <img :src="currentMode === 'realtime' ? videompty : currentMode === 'image' ? imgempty : hdempty" alt="">
               <p class="mt-2 font-medium">{{ placeholderText }}</p>
             </div>
             <img v-if="currentMode === 'image' && detectionStore.sourceImageUrl" :src="detectionStore.sourceImageUrl"
               alt="Uploaded for detection" class="max-w-full max-h-full object-contain" />
             <video ref="videoRef" v-show="currentMode === 'realtime' && cameraStore.isCameraOn"
               class="w-full h-full object-cover" autoplay playsinline muted></video>
+            <img v-if="currentMode === 'wsStream' && wsDetectionStore.annotatedImage"
+              :src="wsDetectionStore.annotatedImage" alt="Detection Stream"
+              class="max-w-full max-h-full object-contain" />
+            <img v-else-if="currentMode === 'wsStream' && wsCameraStore.streamImgUrl" :src="wsCameraStore.streamImgUrl"
+              alt="Camera Stream" class="max-w-full max-h-full object-contain" />
             <!-- Canvas 覆盖层 -->
             <!-- <canvas ref="canvasRef" class="absolute top-0 left-0 w-full h-full pointer-events-none"></canvas> -->
           </div>
         </div>
 
         <!-- 检测结果列表 -->
-        <DetectionRes />
       </section>
+
+      <!-- 右边 检测记录 -->
+      <DetectionRes />
+
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { imgempty, videompty } from '@/assets';
-import { useCameraStore, useDetectionStore } from '@/store';
+import { hdempty, imgempty, videompty } from '@/assets';
+import { useCameraStore, useDetectionStore, useWsCameraStore, useWsDetectionStore } from '@/store';
 import { computed, onMounted, ref, watch } from 'vue';
-import DetectionRes from './components/DetectionRes.vue';
+import DetectionRes from "./components/DetectionRes.vue";
 import Header from './components/Header.vue';
 import TypeMode from './components/TypeMode.vue';
 const detectionStore = useDetectionStore();
 const cameraStore = useCameraStore();
+const wsCameraStore = useWsCameraStore();
+const wsDetectionStore = useWsDetectionStore();
 interface DetectionResult {
   class: string;
   confidence: number;
@@ -91,7 +100,8 @@ const videoRef = ref<HTMLVideoElement | null>(null);
 
 const typeModes = ref([
   { label: '图片检测', value: 'image' },
-  { label: '实时检测', value: 'realtime' }
+  { label: '摄像头检测', value: 'realtime' },
+  { label: '监控检测', value: 'wsStream' }
 ])
 const currentMode = ref<string>('image');
 const setDetectionMode = (mode: 'image' | 'realtime') => {
@@ -103,26 +113,47 @@ const isButtonDisabled = computed(() => {
   if (isDetecting.value) return true;
   if (currentMode.value === 'image' && !detectionStore.sourceImageUrl) return true;
   if (currentMode.value === 'realtime' && !cameraStore.isCameraOn) return true;
+  if (currentMode.value === 'wsStream') return false; // WebSocket 检测总是可用的
   return false;
 });
 
 const detectionButtonText = computed(() => {
   if (isDetecting.value) return "检测中...";
-  return currentMode.value === 'image' ? '开始图片检测' : '开始实时检测';
+  // return currentMode.value === 'image' ? '开始图片检测' : '开始摄像头检测';
+  switch (currentMode.value) {
+    case 'image':
+      return '开始图片检测';
+    case 'realtime':
+      return isDetecting.value ? '停止摄像头检测' : '开始摄像头检测';
+    case 'wsStream':
+      return wsDetectionStore.isConnected ? '停止监控检测' : '开始监控检测';
+    default:
+      return '开始检测';
+  }
 });
 
 const placeholderText = computed(() => {
   if (currentMode.value === 'image') return '请先在左侧上传图片';
   if (currentMode.value === 'realtime') return '请在左侧开启摄像头';
+  if (currentMode.value === 'wsStream') return '请在左侧连接监控检测';
   return '';
 });
 
 
 const runDetection = () => {
-  if (currentMode.value === 'image') runImageDetection();
-  else runRealtimeDetection();
+  switch (currentMode.value) {
+    case 'image':
+      runImageDetection();
+      break;
+    case 'realtime':
+      runRealtimeDetection();
+      break;
+    case 'wsStream':
+      connectWsStream();
+      break;
+  }
 };
-
+// 图片检测
 const runImageDetection = async () => {
   isDetecting.value = true;
   detections.value = [];
@@ -135,11 +166,20 @@ const runImageDetection = async () => {
   ];
   isDetecting.value = false;
 };
-
+// 摄像头检测
 const runRealtimeDetection = () => {
   isDetecting.value = !isDetecting.value;
   // TODO: Implement realtime detection loop logic here
 };
+// 监控检测
+const connectWsStream = () => {
+  if (wsDetectionStore.isConnected) {
+    wsDetectionStore.stopDetection();
+  } else {
+    wsDetectionStore.startDetection();
+  }
+};
+
 
 onMounted(() => {
   if (videoRef.value) {

@@ -21,8 +21,18 @@
                 <!-- 图片检测控制 -->
                 <ImageDetection v-if="currentMode === 'image'" key="image-panel" />
 
-                <!-- 实时检测控制 -->
+                <!-- 摄像头检测控制 -->
                 <CameraDetection v-else-if="currentMode === 'realtime'" key="realtime-panel" />
+
+                <!-- 监控检测控制 -->
+                <div v-else-if="currentMode === 'wsStream'" key="wsStream-panel"
+                    class="flex items-center justify-center h-full text-slate-500">
+                    <!-- <p class="text-lg font-medium">监控检测模式正在开发中，敬请期待！</p> -->
+                    <button @click="connectWsStream"
+                        class="bg-blue-500 text-white font-bold py-2 px-4 rounded-lg shadow-lg transition-all duration-300 transform hover:-translate-y-0.5 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                        {{ wsCameraStore.statusDisplay.text }}
+                    </button>
+                </div>
             </transition>
         </div>
 
@@ -31,6 +41,7 @@
 
 <!-- SCRIPT 和 STYLE 部分保持不变 -->
 <script setup lang="ts">
+import { useWsCameraStore } from '@/store';
 import { ref } from 'vue';
 import CameraDetection from './CameraDetection.vue';
 import ImageDetection from './ImageDetection.vue';
@@ -41,7 +52,8 @@ interface Props {
     }[];
     currentMode: string;
 }
-const emits =  defineEmits(['setDetectionMode']);
+const emits = defineEmits(['setDetectionMode']);
+const wsCameraStore = useWsCameraStore();
 const props = defineProps<Props>();
 
 const isDetecting = ref<boolean>(false);
@@ -49,6 +61,20 @@ const imageUrl = ref<string | null>(null);
 const setDetectionMode = (mode: string) => {
     emits('setDetectionMode', mode);
 };
+// const btnText = computed(() => {
+//      wsCameraStore.status === 'connected' ? '断开连接' : '连接监控摄像头';
+// });
+
+const connectWsStream = () => {
+    // 这里可以调用 WebSocket 连接的逻辑
+    // console.log("连接监控摄像头...");
+    if (wsCameraStore.status === 'connected') {
+        wsCameraStore.disconnect();
+        resetState();
+        return;
+    }
+    wsCameraStore.connect()
+}
 
 const resetState = () => {
     isDetecting.value = false;

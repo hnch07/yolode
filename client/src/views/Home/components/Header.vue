@@ -1,5 +1,5 @@
 <template>
-    <header class="text-left flex items-baseline mb-8 pt-2">
+    <header class="text-left w-full flex items-baseline mb-8 pt-2">
       <!-- 紧凑标题 -->
       <h1
         class="text-xl sm:text-4xl font-extrabold tracking-tight 
@@ -9,7 +9,7 @@
       </h1>
   
       <!-- 副标题 -->
-      <p class=" text-sm text-slate-600 max-w-xl mx-auto leading-snug">
+      <p class=" text-sm ml-8 text-slate-600 max-w-xl  leading-snug">
         上传图片或开启摄像头，体验
         <span class="font-semibold text-blue-600">前沿的目标检测</span>
         技术，精准识别万物。

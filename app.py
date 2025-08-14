@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from core.config import API_TITLE, API_DESCRIPTION, API_VERSION
-from api.routers import health, detection
+from api.routers import health, detection,video_feed
 
 
 def create_app() -> FastAPI:
@@ -30,6 +30,7 @@ def create_app() -> FastAPI:
     # 注册路由
     app.include_router(health.router)
     app.include_router(detection.router)
+    app.include_router(video_feed.router)
     
     return app
 

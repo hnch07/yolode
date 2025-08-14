@@ -22,6 +22,10 @@ export default defineConfig({
         target: "http://10.0.0.37:8085",
         changeOrigin: true,
       },
+      "/ws":{
+        target: "ws://10.0.0.37:8085"
+      }
     },
+
   },
 });

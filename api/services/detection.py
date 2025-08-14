@@ -44,9 +44,14 @@ class YOLODetectionService:
         if not self.model:
             raise RuntimeError(Messages.MODEL_LOAD_ERROR)
         
+        import time
+        start_time = time.time()
+        
         # 使用模型进行推理
         results = self.model(image)
         result = results[0]
+        
+        processing_time = (time.time() - start_time) * 1000  # 转换为毫秒
         
         # 处理检测结果
         detections = []
@@ -57,7 +62,8 @@ class YOLODetectionService:
         
         return {
             "detections": detections,
-            "total_count": len(detections)
+            "total_count": len(detections),
+            "processing_time": round(processing_time, 1)
         }
     
     def get_model_info(self) -> Dict[str, Any]:

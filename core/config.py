@@ -8,7 +8,7 @@ from pathlib import Path
 BASE_DIR = Path(__file__).parent
 MODEL_DIR = BASE_DIR / "../models"
 MODEL_PATH = MODEL_DIR / "yolov11n.pt"
-
+CAMERA_URL = 'rtsp://admin:Bb331929@10.0.0.62:554/Streaming/Channels/101'
 # API配置
 API_TITLE = "YOLOv11n Object Detection API"
 API_DESCRIPTION = "上传图片，使用YOLOv11n模型进行目标检测"
