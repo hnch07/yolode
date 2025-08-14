@@ -1,21 +1,27 @@
-import { defineConfig } from 'vite'
-import vue from '@vitejs/plugin-vue'
-import { resolve } from 'path'
+import vue from "@vitejs/plugin-vue";
+import { resolve } from "path";
+import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [vue()],
-  base: './',
+  base: "./",
   resolve: {
     alias: {
-      '@': resolve(__dirname, 'src')
-    }
+      "@": resolve(__dirname, "src"),
+    },
   },
   build: {
-    outDir: 'dist',
-    emptyOutDir: true
+    outDir: "dist",
+    emptyOutDir: true,
   },
   server: {
     port: 5173,
-    strictPort: true
-  }
-})
+    strictPort: true,
+    proxy: {
+      "/api": {
+        target: "http://10.0.0.37:8085",
+        changeOrigin: true,
+      },
+    },
+  },
+});

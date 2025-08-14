@@ -1,6 +1,6 @@
 <template>
   <div id="app" class="min-h-screen bg-gray-100">
-    <div class="container mx-auto">
+    <div >
       <router-view />
     </div>
   </div>
